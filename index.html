@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Hematología · Serie Eritroide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #010514, #000000);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            padding: 24px;
+        }
+
+        .root {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(4, 12, 30, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 42px;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, 0.15) inset, 0 0 18px rgba(0, 210, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .hdr {
+            background: rgba(0, 10, 30, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.6);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hdr-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0, 230, 250, 0.15);
+            border: 1px solid #0cf;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hdr-title h1 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff, #7bc5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hdr-title p {
+            font-size: 0.7rem;
+            color: #aad4ff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .ai-pill {
+            background: rgba(0, 255, 200, 0.15);
+            border: 1px solid rgba(0, 255, 200, 0.8);
+            color: #8effe8;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #0cf;
+            border-radius: 50%;
+            animation: pulseGlow 1.4s infinite;
+            box-shadow: 0 0 6px #0cf;
+        }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.6; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .body {
+            display: flex;
+            min-height: 620px;
+        }
+
+        .nav {
+            width: 80px;
+            background: rgba(2, 8, 22, 0.85);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(0, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            gap: 12px;
+        }
+
+        .nv {
+            width: 52px;
+            height: 52px;
+            border-radius: 20px;
+            background: rgba(0, 20, 45, 0.7);
+            border: 1px solid rgba(0, 210, 250, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .nv img {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+
+        .nv:hover {
+            border-color: #0cf;
+            box-shadow: 0 0 12px #0cf6;
+            transform: scale(1.02);
+        }
+
+        .nv.on {
+            border-color: #0cf;
+            background: rgba(0, 200, 255, 0.25);
+            box-shadow: 0 0 15px #0cf;
+        }
+
+        .nv.on img {
+            opacity: 1;
+        }
+
+        .nv-tooltip {
+            position: absolute;
+            left: 66px;
+            background: rgba(0, 20, 40, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid cyan;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: 0.15s;
+            color: #ffffff;
+            font-weight: 500;
+            z-index: 100;
+        }
+
+        .nv:hover .nv-tooltip {
+            opacity: 1;
+        }
+
+        .nav-divider {
+            width: 48px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, cyan, transparent);
+            margin: 8px 0;
+        }
+
+        .nav-lbl-v {
+            font-size: 10px;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            color: #7fcbff;
+            letter-spacing: 2px;
+            font-weight: 600;
+            text-shadow: 0 0 3px rgba(0,200,255,0.5);
+        }
+
+        .content {
+            flex: 1;
+            padding: 22px 26px;
+            background: radial-gradient(ellipse at 30% 40%, rgba(0, 15, 35, 0.4), rgba(0, 0, 0, 0.5));
+        }
+
+        .sec-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8ad4ff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #0cf;
+            padding-left: 12px;
+            text-shadow: 0 0 2px rgba(0,200,255,0.3);
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 28px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .tl-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .tl-cell {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 200, 255, 0.7);
+            background: rgba(0, 10, 25, 0.8);
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tl-cell img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tl-cell.on {
+            border-color: #0cf;
+            box-shadow: 0 0 16px cyan;
+            transform: scale(1.05);
+        }
+
+        .tl-label {
+            font-size: 9px;
+            font-weight: 600;
+            color: #ffffff;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .tl-arrow {
+            color: #0cf;
+            font-size: 20px;
+            margin: 0 2px;
+            opacity: 0.8;
+        }
+
+        .cell-card {
+            background: rgba(8, 18, 38, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            border-radius: 28px;
+            overflow: hidden;
+        }
+
+        .card-top {
+            display: grid;
+            grid-template-columns: 1fr 160px;
+            gap: 10px;
+        }
+
+        .card-desc {
+            padding: 20px;
+        }
+
+        .card-name {
+            font-size: 1.7rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #8ad4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .tag {
+            font-size: 9px;
+            padding: 4px 12px;
+            border-radius: 40px;
+            background: rgba(0, 200, 255, 0.15);
+            border: 1px solid rgba(0, 255, 200, 0.6);
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .card-img-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid rgba(0, 255, 255, 0.4);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .cell-img-main {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid cyan;
+            box-shadow: 0 0 12px cyan;
+            background: #0a1428;
+        }
+
+        .cell-lbl {
+            font-size: 9px;
+            color: #aad0ff;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            padding: 14px 22px;
+            border-top: 1px solid rgba(0, 255, 255, 0.35);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .stat {
+            flex: 1;
+            text-align: center;
+            background: rgba(0, 30, 60, 0.7);
+            border-radius: 18px;
+            padding: 8px;
+            border: 1px solid rgba(0, 210, 255, 0.5);
+        }
+
+        .stat .v {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .stat .l {
+            font-size: 9px;
+            color: #bbd4ff;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .ai-block {
+            background: rgba(0, 20, 40, 0.8);
+            border-left: 4px solid #0cf;
+            margin: 12px 20px 20px 20px;
+            padding: 14px 18px;
+            border-radius: 20px;
+        }
+
+        .ai-title {
+            font-size: 11px;
+            color: #4effe0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .ai-block p {
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .nav-arrows {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            padding: 0 20px 20px;
+        }
+
+        .arr-btn {
+            background: rgba(0, 200, 250, 0.2);
+            border: 1px solid cyan;
+            color: #ffffff;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .arr-btn:hover {
+            background: cyan;
+            color: #010514;
+            box-shadow: 0 0 12px cyan;
+        }
+
+        .alt-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .alt-card {
+            background: rgba(8, 18, 38, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .alt-card.on {
+            border-color: cyan;
+            box-shadow: 0 0 18px cyan;
+        }
+
+        .alt-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.4);
+        }
+
+        .alt-img {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2px solid cyan;
+            object-fit: cover;
+            background: #0a1428;
+        }
+
+        .alt-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .alt-sub {
+            font-size: 10px;
+            color: #aad4ff;
+        }
+
+        .alt-detail {
+            padding: 16px;
+            display: none;
+        }
+
+        .alt-detail p {
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .alt-detail.on {
+            display: block;
+        }
+
+        .frotis-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 200, 250, 0.2);
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 11px;
+            color: #ffffff;
+            cursor: pointer;
+            margin: 10px 0;
+            border: 1px solid rgba(0,255,200,0.5);
+            transition: 0.2s;
+        }
+
+        .frotis-btn:hover {
+            background: rgba(0, 200, 250, 0.35);
+        }
+
+        .frotis-wrap {
+            display: none;
+            margin-top: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .frotis-wrap img {
+            max-width: 100%;
+            border-radius: 16px;
+            border: 1px solid cyan;
+        }
+
+        .frotis-wrap.on {
+            display: block;
+        }
+
+        .no-frotis {
+            color: #aad4ff;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.on {
+            display: block;
+        }
+
+        @media (max-width: 780px) {
+            .card-top { grid-template-columns: 1fr; }
+            .alt-grid { grid-template-columns: 1fr; }
+            .nav { width: 70px; }
+        }
+    </style>
+</head>
+<body>
+<div class="root">
+    <div class="hdr">
+        <div class="hdr-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="#0cf" stroke-width="1.5"/>
+                <circle cx="12" cy="12" r="4.5" fill="none" stroke="#0cf" stroke-width="1"/>
+                <circle cx="12" cy="12" r="2" fill="#0cf"/>
+            </svg>
+        </div>
+        <div class="hdr-title">
+            <h1>ATLAS DE HEMATOLOGÍA · SERIE ERITROIDE</h1>
+            <p>Maduración celular · Morfología descriptiva</p>
+        </div>
+        <div class="ai-pill"><span class="dot"></span> IA ACTIVA</div>
+    </div>
+    <div class="body">
+        <nav class="nav">
+            <div class="nav-lbl-v">Serie roja</div>
+            <div class="nv" id="nav-0" onclick="goCell(0)">
+                <img src="Proeeritroblasto_solo.png" alt="Proeritroblasto">
+                <div class="nv-tooltip">Proeritroblasto</div>
+            </div>
+            <div class="nv" id="nav-1" onclick="goCell(1)">
+                <img src="Eritroblasto_basofilo_solo.png" alt="Eritroblasto basófilo">
+                <div class="nv-tooltip">Eritroblasto basófilo</div>
+            </div>
+            <div class="nv" id="nav-2" onclick="goCell(2)">
+                <img src="Eritroblasto_policromatofilo_solo.png" alt="Eritroblasto policromatófilo">
+                <div class="nv-tooltip">Eritroblasto policromatófilo</div>
+            </div>
+            <div class="nv" id="nav-3" onclick="goCell(3)">
+                <img src="Eritroblasto_ortocromatico_solo.png" alt="Eritroblasto ortocromático">
+                <div class="nv-tooltip">Eritroblasto ortocromático</div>
+            </div>
+            <div class="nv" id="nav-4" onclick="goCell(4)">
+                <img src="Reticulocito_solo.png" alt="Reticulocito">
+                <div class="nv-tooltip">Reticulocito</div>
+            </div>
+            <div class="nv" id="nav-5" onclick="goCell(5)">
+                <img src="Eritrocito_solo.png" alt="Eritrocito">
+                <div class="nv-tooltip">Eritrocito</div>
+            </div>
+            <div class="nav-divider"></div>
+            <div class="nav-lbl-v">Alterac.</div>
+            <div class="nv" id="nav-alt" onclick="goAlt()">
+                <img src="Microcito_solo.png" alt="Alteraciones">
+                <div class="nv-tooltip">Alteraciones</div>
+            </div>
+        </nav>
+
+        <div class="content">
+            <div class="panel on" id="p-cells">
+                <div class="sec-title">✦ MADURACIÓN ERITROIDE · SELECCIONA UNA CÉLULA ✦</div>
+                <div class="timeline" id="timeline"></div>
+                <div id="cell-cards"></div>
+            </div>
+            <div class="panel" id="p-alt">
+                <div class="sec-title">⚠️ ALTERACIONES MORFOLÓGICAS ERITROCÍTICAS</div>
+                <div class="alt-grid">
+                    <div class="alt-card" onclick="toggleAlt('det-micro',this)">
+                        <div class="alt-top">
+                            <img class="alt-img" src="Microcito_solo.png" alt="Microcito">
+                            <div><div class="alt-name">Microcito</div><div class="alt-sub">Eritrocito de tamaño reducido</div></div>
+                        </div>
+                        <div class="alt-detail" id="det-micro">
+                            <p>Tamaño menor al de un linfocito normal. Se observan en: anemias ferropénicas, talasemias, anemias sideroblásticas.</p>
+                            <div class="frotis-btn" onclick="event.stopPropagation();toggleFrotis('frotis-micro')">🔬 + ver imagen del frotis</div>
+                            <div class="frotis-wrap" id="frotis-micro">
+                                <img src="Microcitos_en_frotis.png" alt="Microcitos en frotis">
+                            </div>
+                            <div class="ai-block"><div class="ai-title"><span class="dot"></span>Análisis IA</div><p>Volumen corpuscular medio (VCM) reducido detectado. Patrón microcítico hipocrómica: alta probabilidad de deficiencia de hierro o talasemia.</p></div>
+                        </div>
+                    </div>
+                    <div class="alt-card" onclick="toggleAlt('det-macro',this)">
+                        <div class="alt-top">
+                            <img class="alt-img" src="Macrocito_solo.png" alt="Macrocito">
+                            <div><div class="alt-name">Macrocito</div><div class="alt-sub">Eritrocito de tamaño aumentado</div></div>
+                        </div>
+                        <div class="alt-detail" id="det-macro">
+                            <p>Tamaño mayor que un linfocito promedio. Asociado a anemias megaloblásticas, hepatopatías, mielodisplasia.</p>
+                            <div class="frotis-btn" onclick="event.stopPropagation();toggleFrotis('frotis-macro')">🔬 + ver imagen del frotis</div>
+                            <div class="frotis-wrap" id="frotis-macro">
+                                <img src="Macrocitos_en_frotis.png" alt="Macrocitos en frotis">
+                            </div>
+                            <div class="ai-block"><div class="ai-title"><span class="dot"></span>Análisis IA</div><p>VCM elevado detectado. Patrón macrocítico: déficit de B12/folato, hepatopatía o mielodisplasia.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const cells = [
+    {
+        name: "Proeritroblasto",
+        img: "Proeeritroblasto_solo.png",
+        frotis: "Proeritroblasto_en_frotis.png",
+        desc: "Relación núcleo-citoplasma elevada. Citoplasma basófilo. Núcleo grande de color rojo púrpura, cromatina en encaje, 1-2 nucleolos.",
+        tags: ["Eritropoyesis", "Núcleo grande", "Basófilo", "1–2 nucleolos"],
+        stats: [["14–20 µm","Tamaño"],["Alta","Relación N/C"],["Médula ósea","Localización"]],
+        ai: "Célula progenitora eritroide identificada. Cromatina en patrón de encaje detectada. Presencia de nucleolos compatible con alta actividad transcripcional."
+    },
+    {
+        name: "Eritroblasto basófilo",
+        img: "Eritroblasto_basofilo_solo.png",
+        frotis: "Eritroblasto_basofilo_en_frotis.png",
+        desc: "Proporción núcleo-citoplasma menor. Cromatina condensada más tosca. Citoplasma azul más intenso.",
+        tags: ["Eritropoyesis", "Cromatina tosca", "Citoplasma azul intenso", "N/C menor"],
+        stats: [["12–17 µm","Tamaño"],["Menor","Relación N/C"],["Médula ósea","Localización"]],
+        ai: "Progresión de la eritropoyesis confirmada. Condensación cromatínica progresiva. Sin nucleolos visibles."
+    },
+    {
+        name: "Eritroblasto policromatófilo",
+        img: "Eritroblasto_policromatofilo_solo.png",
+        frotis: null,
+        desc: "Núcleo redondo, cromatina aglomerada irregular, citoplasma gris azulado.",
+        tags: ["Eritropoyesis", "Cromatina aglomerada", "Gris azulado", "HbF activa"],
+        stats: [["10–15 µm","Tamaño"],["Media","Relación N/C"],["Médula ósea","Localización"]],
+        ai: "Estadio intermedio de maduración. Policromasia citoplasmática. Cromatina en grumos irregulares."
+    },
+    {
+        name: "Eritroblasto ortocromático",
+        img: "Eritroblasto_ortocromatico_solo.png",
+        frotis: null,
+        desc: "Núcleo excéntrico, cromatina muy condensada, citoplasma rosado con leve tinte azulado.",
+        tags: ["Eritropoyesis", "Núcleo excéntrico", "Cromatina densa", "Casi maduro"],
+        stats: [["8–12 µm","Tamaño"],["Baja","Relación N/C"],["Médula ósea","Localización"]],
+        ai: "Estadio final nucleado. Cromatina hipercondensada, célula próxima a enucleación."
+    },
+    {
+        name: "Reticulocito",
+        img: "Reticulocito_solo.png",
+        frotis: "Reticulocitos_en_frotis.png",
+        desc: "Eritrocito coloreado de azul verdoso. Red retículo-filamentosa coloreada de azul.",
+        tags: ["Anucleado", "ARN residual", "Azul verdoso", "Tinción supravital"],
+        stats: [["7–10 µm","Tamaño"],["24-48 h","Vida"],["0.5–2.5%","Normal"]],
+        ai: "Red retículo-filamentosa identificada. Densidad filamentosa compatible con estadio II–III."
+    },
+    {
+        name: "Eritrocito",
+        img: "Eritrocito_solo.png",
+        frotis: "Eritrocitos_en_frotis.png",
+        desc: "Disco bicóncavo, color rosado anaranjado, halo central pálido menor a 1/3 del diámetro.",
+        tags: ["Maduro", "Bicóncavo", "Anucleado", "Normocrómica"],
+        stats: [["6–8 µm","Tamaño"],["120 días","Vida media"],["28–32 pg","HCM"]],
+        ai: "Morfología eritrocítica normal. Área de palidez central dentro de límites."
+    }
+];
+
+const shortNames = ["Proeri.","Basófilo","Policrom.","Ortocrom.","Reticulo","Eritrocito"];
+let currentCell = 0;
+
+function buildTimeline() {
+    const tl = document.getElementById('timeline');
+    if (!tl) return;
+    tl.innerHTML = '';
+    cells.forEach((c, i) => {
+        if (i > 0) { 
+            const arr = document.createElement('div'); 
+            arr.className = 'tl-arrow'; 
+            arr.textContent = '›'; 
+            tl.appendChild(arr); 
+        }
+        const item = document.createElement('div'); 
+        item.className = 'tl-item';
+        const circle = document.createElement('div'); 
+        circle.className = 'tl-cell' + (i === 0 ? ' on' : '');
+        circle.id = 'tl-' + i; 
+        circle.onclick = () => goCell(i);
+        const img = document.createElement('img'); 
+        img.src = c.img; 
+        img.alt = c.name;
+        circle.appendChild(img); 
+        item.appendChild(circle);
+        const lbl = document.createElement('div'); 
+        lbl.className = 'tl-label'; 
+        lbl.textContent = shortNames[i];
+        item.appendChild(lbl); 
+        tl.appendChild(item);
+    });
+}
+
+function buildCards() {
+    const container = document.getElementById('cell-cards');
+    if (!container) return;
+    container.innerHTML = '';
+    cells.forEach((c, i) => {
+        const tagsHtml = c.tags.map(t => `<span class="tag">${t}</span>`).join('');
+        const frotisHtml = c.frotis ? 
+            `<div class="frotis-btn" onclick="toggleFrotis('fr-${i}')">🔬 + ver imagen del frotis</div>
+             <div class="frotis-wrap" id="fr-${i}">
+                 <img src="${c.frotis}" alt="Frotis">
+             </div>` : 
+            `<div class="no-frotis">Imagen de frotis no disponible</div>`;
+        
+        const div = document.createElement('div');
+        div.className = 'cell-card';
+        div.id = 'card-' + i;
+        div.style.display = i === 0 ? 'block' : 'none';
+        div.innerHTML = `
+            <div class="card-top">
+                <div class="card-desc">
+                    <div class="card-name">${c.name}</div>
+                    <div class="card-text">${c.desc}</div>
+                    <div class="card-tags">${tagsHtml}</div>
+                    ${frotisHtml}
+                </div>
+                <div class="card-img-side">
+                    <img class="cell-img-main" src="${c.img}" alt="${c.name}">
+                    <div class="cell-lbl">Vista microscópica</div>
+                </div>
+            </div>
+            <div class="stats-row">
+                ${c.stats.map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}
+            </div>
+            <div class="ai-block">
+                <div class="ai-title"><span class="dot"></span>Análisis IA</div>
+                <p>${c.ai}</p>
+            </div>
+            <div class="nav-arrows">
+                ${i > 0 ? `<button class="arr-btn" onclick="goCell(${i - 1})">← Anterior</button>` : ''}
+                ${i < cells.length - 1 ? `<button class="arr-btn" onclick="goCell(${i + 1})">Siguiente →</button>` : ''}
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function goCell(idx) {
+    const pCells = document.getElementById('p-cells');
+    const pAlt = document.getElementById('p-alt');
+    if (pCells) pCells.classList.add('on');
+    if (pAlt) pAlt.classList.remove('on');
+    
+    document.querySelectorAll('.nv').forEach(n => n.classList.remove('on'));
+    const navBtn = document.getElementById('nav-' + idx);
+    if (navBtn) navBtn.classList.add('on');
+    const navAlt = document.getElementById('nav-alt');
+    if (navAlt) navAlt.classList.remove('on');
+    
+    document.querySelectorAll('.tl-cell').forEach(t => t.classList.remove('on'));
+    const tlCell = document.getElementById('tl-' + idx);
+    if (tlCell) tlCell.classList.add('on');
+    
+    for (let i = 0; i < cells.length; i++) {
+        const card = document.getElementById('card-' + i);
+        if (card) card.style.display = i === idx ? 'block' : 'none';
+    }
+    currentCell = idx;
+}
+
+function goAlt() {
+    const pCells = document.getElementById('p-cells');
+    const pAlt = document.getElementById('p-alt');
+    if (pCells) pCells.classList.remove('on');
+    if (pAlt) pAlt.classList.add('on');
+    
+    document.querySelectorAll('.nv').forEach(n => n.classList.remove('on'));
+    const navAlt = document.getElementById('nav-alt');
+    if (navAlt) navAlt.classList.add('on');
+}
+
+function toggleFrotis(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('on');
+}
+
+function toggleAlt(id, card) {
+    const det = document.getElementById(id);
+    if (!det) return;
+    const isOn = det.classList.contains('on');
+    document.querySelectorAll('.alt-detail').forEach(d => d.classList.remove('on'));
+    document.querySelectorAll('.alt-card').forEach(c => c.classList.remove('on'));
+    if (!isOn) { 
+        det.classList.add('on'); 
+        if (card) card.classList.add('on');
+    }
+}
+
+window.goCell = goCell;
+window.goAlt = goAlt;
+window.toggleFrotis = toggleFrotis;
+window.toggleAlt = toggleAlt;
+
+buildTimeline();
+buildCards();
+const firstNav = document.getElementById('nav-0');
+if (firstNav) firstNav.classList.add('on');
+</script>
+</body>
+</html>
